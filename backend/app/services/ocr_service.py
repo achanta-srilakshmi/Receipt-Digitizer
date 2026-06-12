@@ -8,7 +8,7 @@ from pathlib import Path
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableLambda
 
-from app.ai.llm import vision_llm
+from app.ai.llm import get_vision_llm
 
 
 def _load_prompt(prompt_file: str) -> str:
@@ -45,6 +45,7 @@ def _extract_content(response: object) -> str:
 
 async def extract_receipt_data(enhanced_image_path: str, user_email: str) -> dict:
     try:
+        llm = get_vision_llm()
         image_bytes = await asyncio.to_thread(Path(enhanced_image_path).read_bytes)
         image_b64 = base64.b64encode(image_bytes).decode("utf-8")
 
@@ -52,7 +53,7 @@ async def extract_receipt_data(enhanced_image_path: str, user_email: str) -> dic
         message = _build_message(extract_prompt, image_b64)
 
         invoke_chain = RunnableLambda(
-            lambda input_message: vision_llm.invoke(
+            lambda input_message: llm.invoke(
                 [input_message],
                 config={"metadata": {"user_email": user_email}},
             )
@@ -69,7 +70,7 @@ async def extract_receipt_data(enhanced_image_path: str, user_email: str) -> dic
                 content=f"{correction_prompt}\n\nMalformed JSON:\n{raw_output}"
             )
             second_response = await asyncio.to_thread(
-                vision_llm.invoke,
+                llm.invoke,
                 [correction_message],
                 config={"metadata": {"user_email": user_email}},
             )
