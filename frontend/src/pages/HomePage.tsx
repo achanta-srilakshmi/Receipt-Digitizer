@@ -9,7 +9,11 @@ import { getReceiptHistory } from "../lib/api";
 import { useReceiptUpload } from "../hooks/useReceiptUpload";
 
 export default function HomePage() {
-  const { file, status, receipt, error, handleFileSelected, reset } = useReceiptUpload();
+ const { file, status, receipt, error, handleFileSelected, reset } = useReceiptUpload({
+  onSuccess: async () => {
+    await historyQuery.refetch();
+  },
+});
 
   const historyQuery = useQuery({
     queryKey: ["history"],

@@ -4,7 +4,9 @@ import { uploadReceipt } from "../lib/api";
 import type { ReceiptResponse } from "../types/receipt";
 
 type UploadStatus = "idle" | "enhancing" | "extracting" | "validating" | "complete" | "failed";
-
+type UseReceiptUploadParams = {
+  onSuccess?: (receipt: ReceiptResponse) => void | Promise<void>;
+};
 type UseReceiptUploadReturn = {
   file: File | null;
   status: UploadStatus;
@@ -14,7 +16,8 @@ type UseReceiptUploadReturn = {
   reset: () => void;
 };
 
-export function useReceiptUpload(): UseReceiptUploadReturn {
+export function useReceiptUpload(params: UseReceiptUploadParams = {}): UseReceiptUploadReturn {
+  const { onSuccess } = params;
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<UploadStatus>("idle");
   const [receipt, setReceipt] = useState<ReceiptResponse | null>(null);
@@ -45,6 +48,7 @@ export function useReceiptUpload(): UseReceiptUploadReturn {
       // Update state on success
       setStatus("complete");
       setReceipt(response);
+      await onSuccess?.(response);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Upload failed.";
       setStatus("failed");
