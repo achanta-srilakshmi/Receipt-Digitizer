@@ -1,0 +1,28 @@
+# Web framework
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Database
+sqlalchemy
+asyncpg
+
+# Config & Environment
+pydantic
+pydantic-settings
+python-dotenv
+
+# AI — LangChain with LiteLLM proxy
+langchain
+langchain-openai
+langchain-core
+
+# Image processing & PDF
+opencv-python-headless
+pillow
+reportlab
+
+# Testing
+pytest
+pytest-asyncio
+pytest-mock
